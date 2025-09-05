@@ -1,0 +1,214 @@
+{
+  "dns": {
+    "final": "local-dns",
+    "rules": [
+      {
+        "action": "route",
+        "clash_mode": "Global",
+        "server": "proxy-dns",
+        "source_ip_cidr": [
+          "172.19.0.0/30",
+          "fdfe:dcba:9876::1/126"
+        ]
+      },
+      {
+        "action": "route",
+        "clash_mode": "Direct",
+        "server": "direct-dns"
+      },
+      {
+        "action": "route",
+        "server": "proxy-dns",
+        "source_ip_cidr": [
+          "172.19.0.0/30",
+          "fdfe:dcba:9876::1/126"
+        ]
+      },
+      {
+        "action": "route",
+        "rule_set": [
+          "geosite-ir"
+        ],
+        "server": "direct-dns"
+      }
+    ],
+    "servers": [
+      {
+        "detour": "proxy",
+        "domain_resolver": "local-dns",
+        "server": "8.8.8.8",
+        "server_port": 53,
+        "tag": "proxy-dns",
+        "type": "tcp"
+      },
+      {
+        "tag": "direct-dns",
+        "type": "local"
+      },
+      {
+        "tag": "local-dns",
+        "type": "local"
+      }
+    ],
+    "strategy": "prefer_ipv4"
+  },
+  "inbounds": [
+    {
+      "address": [
+        "172.19.0.1/30",
+        "fdfe:dcba:9876::1/126"
+      ],
+      "auto_route": true,
+      "endpoint_independent_nat": false,
+      "exclude_package": [
+        "endpoint_independent_nat"
+      ],
+      "mtu": 9000,
+      "platform": {
+        "http_proxy": {
+          "enabled": true,
+          "server": "127.0.0.1",
+          "server_port": 2080
+        }
+      },
+      "stack": "mixed",
+      "strict_route": false,
+      "type": "tun"
+    },
+    {
+      "listen": "127.0.0.1",
+      "listen_port": 2080,
+      "type": "mixed",
+      "users": []
+    }
+  ],
+  "outbounds": [
+    {
+      "outbounds": [
+        "auto",
+        "direct",
+        "vpntv20"
+      ],
+      "tag": "proxy",
+      "type": "selector"
+    },
+    {
+      "interval": "10m",
+      "outbounds": [
+        "vpntv20"
+      ],
+      "tag": "auto",
+      "tolerance": 50,
+      "type": "urltest",
+      "url": "http://www.gstatic.com/generate_204"
+    },
+    {
+      "tag": "direct",
+      "type": "direct"
+    },
+    {
+      "obfs": {
+        "password": "@vpntv20",
+        "type": "salamander"
+      },
+      "password": "KJvGwVuxgB",
+      "server": "91.107.150.250",
+      "server_port": 8443,
+      "tag": "vpntv20",
+      "tls": {
+        "certificate": [
+          "-----BEGIN CERTIFICATE-----",
+          "MIIC6DCCAdCgAwIBAgIQdtIBe+eGI4qxI+CtrRGfgTANBgkqhkiG9w0BAQsFADAN",
+          "MQswCQYDVQQDEwInJzAeFw0yNTA5MDIxMDU2MDJaFw0yNjA5MDIxMTU2MDJaMA0x",
+          "CzAJBgNVBAMTAicnMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApMsi",
+          "A/TS/tfbIWQv8jVeER1HFdAYaQWpeFa6BnAInLaAAgdaz1b1nlRIcwL03m230oKu",
+          "g5u0SwFYjVPRCAJc5iVYPxpLSpL5L/cBcEijNXYf8+IU0lR0Jc5Wo9kVGcKsF8Dj",
+          "vCP9Eni0T81l4GnTxrtwUGkNMk9rWMxTijn6grKoW472guzG2h67OD1N+Qn8AKij",
+          "n3irFS84boTTKh8wMJUTzblo2J96ylNwzvDPRbwK2Iuc0G020ljG+Loa8NEPNBZX",
+          "v3e8nnfy2IwW80Awl//9tey+rGIe3NzcSPWPkBGegU1YwG9hl/wURPRZlvARdB4E",
+          "asqR7qMzfpEhiPkh8QIDAQABo0QwQjAOBgNVHQ8BAf8EBAMCBaAwEwYDVR0lBAww",
+          "CgYIKwYBBQUHAwEwDAYDVR0TAQH/BAIwADANBgNVHREEBjAEggInJzANBgkqhkiG",
+          "9w0BAQsFAAOCAQEAdwEHtNYCmWo2eE6D9kQZA7AJ9Y2p202/oh3gxAZX1hvkwx0W",
+          "9O6WcsbfDb0UUHC8IUCtx5vuNqCK2pCTWbFnDuMQtYoBx3Lm8HBr7m0TVRxcqo48",
+          "HUhY5Wi4ff8g2OtmUCX2l/Jz0xNH8MqZUocB6dgHS/7RJwYP5UsBBPPqpeSz0/ag",
+          "tjBTPjjtUNfL0+uuRP6sIsl82tC0ReTivLFVK+gspWerC+PtJbwi23z8cJ6Imk44",
+          "qK4OEpaX4eTshV4m2zCIzT8nq4X866BzuVBLCdVdEb5Scq5Y8NFTGptnEr6SbuGR",
+          "rYNZbjV0+wDi4EBJXBqNaYm4i36/KENenZZ84w==",
+          "-----END CERTIFICATE-----"
+        ],
+        "enabled": true,
+        "insecure": true
+      },
+      "type": "hysteria2"
+    }
+  ],
+  "route": {
+    "auto_detect_interface": true,
+    "default_domain_resolver": "direct-dns",
+    "final": "proxy",
+    "rule_set": [
+      {
+        "download_detour": "direct",
+        "format": "binary",
+        "tag": "geosite-ads",
+        "type": "remote",
+        "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo/geosite/category-ads-all.srs"
+      },
+      {
+        "download_detour": "direct",
+        "format": "binary",
+        "tag": "geosite-private",
+        "type": "remote",
+        "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo/geosite/private.srs"
+      },
+      {
+        "download_detour": "direct",
+        "format": "binary",
+        "tag": "geosite-ir",
+        "type": "remote",
+        "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo/geosite/category-ir.srs"
+      },
+      {
+        "download_detour": "direct",
+        "format": "binary",
+        "tag": "geoip-private",
+        "type": "remote",
+        "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo/geoip/private.srs"
+      }
+    ],
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "action": "route",
+        "clash_mode": "Direct",
+        "outbound": "direct"
+      },
+      {
+        "action": "hijack-dns",
+        "protocol": "dns"
+      },
+      {
+        "action": "route",
+        "outbound": "direct",
+        "rule_set": [
+          "geoip-private",
+          "geosite-private",
+          "geosite-ir"
+        ]
+      },
+      {
+        "action": "reject",
+        "rule_set": [
+          "geosite-ads"
+        ]
+      },
+      {
+        "action": "route",
+        "clash_mode": "Global",
+        "outbound": "proxy"
+      }
+    ]
+  }
+}
